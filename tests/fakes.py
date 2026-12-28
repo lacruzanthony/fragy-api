@@ -2,6 +2,8 @@
 
 from types import SimpleNamespace
 
+from app.services.vision.protocol import VisionProvider
+
 
 class FakeQuery:
     """Records a Supabase query builder chain and answers it from FakeSupabase."""
@@ -47,7 +49,7 @@ class FakeSupabase:
         return query
 
 
-class FakeVision:
+class FakeVision(VisionProvider):
     """Vision provider that returns `result` or raises `error`."""
 
     def __init__(self):

@@ -28,6 +28,15 @@ A FastAPI-based backend that uses Google Gemini AI to identify perfume bottles f
    AI_API_KEY=your_gemini_api_key
    ```
 
+   To use our own recognizer instead of an external AI, start it first (`python api.py tony` in the
+   [reconocedor-perfumes](https://github.com/lacruzanthony/reconocedor-perfumes) repo) and set:
+   ```env
+   AI_PROVIDER=reconocedor
+   RECONOCEDOR_URL=http://127.0.0.1:8001
+   ```
+   `POST /api/v1/perfumes/identify` keeps its response. `POST /api/v1/perfumes/recognize` also returns the
+   question to ask the user when in doubt; send each answer to `/recognize/{conversacion}` as `{"answer": "..."}`.
+
 3. **Run the Server**:
    ```bash
    uvicorn app.main:app --reload

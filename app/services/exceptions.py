@@ -7,5 +7,8 @@ class ImageUnreadableError(RecognitionError):
 class PerfumeNotFoundError(RecognitionError):
     pass
 
+class SessionNotFoundError(RecognitionError):
+    pass
+
 class ServiceError(RecognitionError):
     pass

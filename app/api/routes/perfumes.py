@@ -1,9 +1,13 @@
+from uuid import UUID
 from fastapi import APIRouter, File, UploadFile, HTTPException
+from pydantic import BaseModel
+from app.services import recognition
 from app.services.recognition import scan_perfume
 from app.services.exceptions import (
     ImageUnreadableError, 
     PerfumeNotFoundError, 
-    ServiceError
+    ServiceError,
+    SessionNotFoundError
 )
 from app.services.supabase import supabase_client
 
@@ -44,6 +48,39 @@ async def identify_perfume(file: UploadFile = File(...)):
             status_code=500, 
             detail="An unexpected error occurred during identification."
         )
+
+class Answer(BaseModel):
+    answer: str
+
+def _question_provider():
+    """Solo el reconocedor propio sabe hacer preguntas."""
+    if not hasattr(recognition._vision, "start"):
+        raise HTTPException(status_code=501, detail="The configured AI provider does not support questions.")
+    return recognition._vision
+
+# /recognize es /identify con preguntas: si hay duda, devuelve qué preguntar al usuario
+# en vez de dar por bueno el mejor candidato. El contenido llega tal cual del reconocedor.
+@router.post("/recognize")
+async def recognize_perfume(file: UploadFile = File(...)):
+    provider = _question_provider()
+    try:
+        return await provider.start(await file.read())
+    except ImageUnreadableError:
+        raise HTTPException(status_code=422, detail="Could not clearly identify the perfume bottle. Please try a clearer photo.")
+    except ServiceError as e:
+        print(f"Recognizer error: {e}")
+        raise HTTPException(status_code=500, detail="The identification service is currently unavailable.")
+
+@router.post("/recognize/{session}")
+async def answer_question(session: UUID, body: Answer):
+    provider = _question_provider()
+    try:
+        return await provider.answer(session.hex, body.answer)
+    except SessionNotFoundError:
+        raise HTTPException(status_code=404, detail="The session has expired or already finished. Send the photo again.")
+    except ServiceError as e:
+        print(f"Recognizer error: {e}")
+        raise HTTPException(status_code=500, detail="The identification service is currently unavailable.")
 
 @router.get("/{perfume_id}")
 async def get_perfume(perfume_id: int):
