@@ -58,10 +58,11 @@ async def get_perfume(perfume_id: int):
 
         perfume = response.data[0]
 
+        # Filas importadas antes del arreglo del importador guardan espacios sobrantes.
         return {
             "id": perfume.get("id"),
-            "name": perfume.get("name"),
-            "brand": perfume.get("brand"),
+            "name": (perfume.get("name") or "").strip(),
+            "brand": (perfume.get("brand") or "").strip(),
             "image_url": perfume.get("image_url"),
             "notes": {
                 "top": perfume.get("notes_top"),

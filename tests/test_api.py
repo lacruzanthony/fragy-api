@@ -132,6 +132,15 @@ class TestGetPerfume:
         assert query.table == "perfumes"
         assert query.calls == [("select", "*"), ("eq", "id", 7)]
 
+    def test_trims_name_and_brand_stored_with_spaces(self, client, db):
+        # Rows imported before the importer fix end in a space.
+        db.rows = [perfume_row(name="Layton ", brand=" Parfums de Marly ")]
+
+        body = client.get("/api/v1/perfumes/7").json()
+
+        assert body["name"] == "Layton"
+        assert body["brand"] == "Parfums de Marly"
+
     def test_passes_missing_values_through_as_null(self, client, db):
         db.rows = [perfume_row(image_url=None, notes_top=None, notes_flat=None)]
 
