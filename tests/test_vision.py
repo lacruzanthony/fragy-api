@@ -87,14 +87,17 @@ class TestAnswerParsing:
         with pytest.raises(ServiceError):
             identify(make_provider(error=ConnectionError("timeout")))
 
-    @pytest.mark.xfail(
-        reason="Known bug: an answer without 'Brand | Name' becomes a brand "
-        "with an empty name, and the lookup then matches any perfume whose "
-        "brand or name contains it.",
+    # A missing brand or name would make the lookup match any perfume that
+    # contains the other part.
+    @pytest.mark.parametrize(
+        "answer",
+        ["Parfums de Marly", "Parfums de Marly |", "| Layton", " | "],
     )
-    def test_an_answer_without_the_separator_is_unreadable(self, make_provider):
+    def test_an_answer_without_brand_and_name_is_unreadable(
+        self, make_provider, answer
+    ):
         with pytest.raises(ImageUnreadableError):
-            identify(make_provider("Parfums de Marly"))
+            identify(make_provider(answer))
 
 
 class TestGemini:

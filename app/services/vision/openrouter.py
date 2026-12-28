@@ -37,8 +37,12 @@ class OpenRouterVisionProvider(VisionProvider):
             if not text or "Unknown" in text:
                 raise ImageUnreadableError("Could not identify the perfume from the image.")
 
-            brand, _, name = text.partition("|")
-            return brand.strip(), name.strip()
+            # Sin el formato "Marca | Nombre" la búsqueda coincidiría con cualquier perfume.
+            brand, separator, name = text.partition("|")
+            brand, name = brand.strip(), name.strip()
+            if not separator or not brand or not name:
+                raise ImageUnreadableError("Could not identify the perfume from the image.")
+            return brand, name
 
         except (ImageUnreadableError, ServiceError):
             raise
