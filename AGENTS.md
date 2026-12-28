@@ -38,8 +38,11 @@ Required in `.env` file:
 # Start development server
 uvicorn app.main:app --reload
 
-# Run tests (when implemented)
-pytest
+# Install the app, importer and test dependencies
+pip install -r requirements-dev.txt
+
+# Run tests
+python -m pytest
 
 # Install dependencies
 pip install -r requirements.txt
@@ -55,7 +58,12 @@ pip install -r requirements.txt
 - Duplicate vision services (`recognition.py` and `vision.py`)
 - Missing requirements.txt content
 - Supabase integration not fully implemented
-- No test coverage
+
+## Tests
+- `tests/` covers the API routes and their response shapes, recognition, the vision providers and the importer's page parsing
+- Never call Supabase or the AI providers from tests; use the fakes in `tests/fakes.py`
+- `tests/conftest.py` sets fake credentials before the app is imported, so the real `.env` is never used
+- A test marked `xfail` documents a known bug; remove the marker when fixing it
 
 ## Future Enhancements
 - Bottle recognition expansion beyond perfumes
