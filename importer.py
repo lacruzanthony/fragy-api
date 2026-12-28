@@ -23,7 +23,7 @@ def extraer_detalle(html):
     
     h1 = soup.find('h1', class_='p_name_h1')
     name_full = h1.get_text(" ", strip=True) if h1 else "N/A"
-    name = re.sub(r'\s\d{4}$', '', name_full.replace(brand, "").strip())
+    name = re.sub(r'\s\d{4}$', '', name_full.replace(brand, "").strip()).strip()
 
     blacklist = [
         "Top Notes", "Heart Notes", "Base Notes", 

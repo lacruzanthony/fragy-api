@@ -4,8 +4,6 @@ The pages below are trimmed HTML that use the selectors the importer reads,
 not copies of real Parfumo pages.
 """
 
-import pytest
-
 import importer
 
 PYRAMID_PAGE = """
@@ -41,16 +39,7 @@ def test_reads_brand_and_the_notes_pyramid():
 
 
 def test_removes_the_brand_and_year_from_the_name():
-    row = importer.extraer_detalle(PYRAMID_PAGE)
-
-    assert row["name"].strip() == "Layton"
-
-
-@pytest.mark.xfail(
-    reason="Known bug: the name keeps the space left by removing the brand "
-    "('Layton '). /perfumes/{id} returns it as stored.",
-)
-def test_the_name_has_no_surrounding_spaces():
+    # Without the brand, "Layton Parfums de Marly 2016" leaves "Layton  2016".
     assert importer.extraer_detalle(PYRAMID_PAGE)["name"] == "Layton"
 
 
