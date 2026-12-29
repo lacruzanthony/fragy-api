@@ -14,9 +14,9 @@ if settings.AI_PROVIDER == "gemini":
 elif settings.AI_PROVIDER == "openrouter":
     from .vision.openrouter import OpenRouterVisionProvider
     _vision: VisionProvider = OpenRouterVisionProvider(api_key=settings.OPENROUTER_API_KEY)
-elif settings.AI_PROVIDER == "reconocedor":
-    from .vision.reconocedor import ReconocedorVisionProvider
-    _vision: VisionProvider = ReconocedorVisionProvider(base_url=settings.RECONOCEDOR_URL)
+elif settings.AI_PROVIDER == "recognizer":
+    from .vision.recognizer import RecognizerVisionProvider
+    _vision: VisionProvider = RecognizerVisionProvider(base_url=settings.RECOGNIZER_URL)
 else:
     raise ServiceError(f"Unknown AI provider: {settings.AI_PROVIDER}")
 

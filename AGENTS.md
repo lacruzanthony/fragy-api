@@ -49,7 +49,8 @@ pip install -r requirements.txt
 ```
 
 ## Code Conventions
-- Spanish comments and error messages
+- Everything that is code is in English: identifiers, routes, fields, comments, docstrings, log and error messages, commits and PRs
+- Only text shown to end users is in Spanish
 - Async/await pattern throughout
 - Pydantic for settings management
 - FastAPI dependency injection

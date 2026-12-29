@@ -10,8 +10,8 @@ class Settings(BaseSettings):
     AI_PROVIDER: str = "openrouter" 
     AI_API_KEY: str = ""
     OPENROUTER_API_KEY: str = ""
-    # Con AI_PROVIDER=reconocedor: dónde escucha el reconocedor propio.
-    RECONOCEDOR_URL: str = "http://127.0.0.1:8001"
+    # With AI_PROVIDER=recognizer: where our own recognizer listens.
+    RECOGNIZER_URL: str = "http://127.0.0.1:8001"
 
     model_config = SettingsConfigDict(
         env_file=".env", case_sensitive=True

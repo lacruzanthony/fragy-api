@@ -6,19 +6,19 @@ import httpx
 import pytest
 
 from app.services import recognition
-from app.services.vision.reconocedor import ReconocedorVisionProvider
+from app.services.vision.recognizer import RecognizerVisionProvider
 
 from .fakes import perfume_row
 
 PHOTO = b"\xff\xd8\xff\xe0 fake jpeg bytes"
 SESSION = "57e770b7e48743a0bbc1bcf87f2e5a03"
 SURE = {
-    "fabricante": "Chanel",
-    "perfume": "Bleu de Chanel Parfum",
-    "seguro": True,
-    "estado": "seguro",
+    "brand": "Chanel",
+    "name": "Bleu de Chanel Parfum",
+    "confident": True,
+    "status": "confident",
     "perfume_id": 204,
-    "conversacion": SESSION,
+    "session": SESSION,
 }
 
 
@@ -37,7 +37,7 @@ def recognizer(client, monkeypatch):
 
     fake = Recognizer()
     fake.requests = []
-    provider = ReconocedorVisionProvider("http://recognizer.test/", httpx.MockTransport(fake.handle))
+    provider = RecognizerVisionProvider("http://recognizer.test/", httpx.MockTransport(fake.handle))
     monkeypatch.setattr(recognition, "_vision", provider)
     return fake
 
@@ -54,13 +54,13 @@ def test_identify_looks_up_the_row_by_id(client, db, recognizer):
 
     assert response.json() == {"id": 204, "perfume": {"name": "Bleu de  Parfum", "brand": "Chanel"}}
     assert db.queries[0].calls == [("select", "id, name, brand"), ("eq", "id", 204)]
-    assert str(recognizer.requests[0].url) == "http://recognizer.test/reconocer"
+    assert str(recognizer.requests[0].url) == "http://recognizer.test/recognize"
     assert PHOTO in recognizer.requests[0].content
 
 
 @pytest.mark.parametrize(
     ("changes", "status"),
-    [({"estado": "fallo"}, 422), ({"perfume_id": None}, 404), ({"estado": "duda"}, 200)],
+    [({"status": "failed"}, 422), ({"perfume_id": None}, 404), ({"status": "unsure"}, 200)],
 )
 def test_identify_without_a_clear_answer(client, db, recognizer, changes, status):
     db.rows = [perfume_row()]
@@ -86,13 +86,13 @@ def test_recognize_returns_the_full_answer(client, recognizer):
 
 
 def test_answers_reach_the_recognizer(client, recognizer):
-    recognizer.body = {"terminada": False}
+    recognizer.body = {"finished": False}
 
     response = client.post(f"/api/v1/perfumes/recognize/{SESSION}", json={"answer": "Black"})
 
-    assert response.json() == {"terminada": False}
-    assert recognizer.requests[0].url.path == f"/conversaciones/{SESSION}"
-    assert json.loads(recognizer.requests[0].content) == {"respuesta": "Black"}
+    assert response.json() == {"finished": False}
+    assert recognizer.requests[0].url.path == f"/sessions/{SESSION}"
+    assert json.loads(recognizer.requests[0].content) == {"answer": "Black"}
 
 
 def test_an_expired_session_is_a_404(client, recognizer):

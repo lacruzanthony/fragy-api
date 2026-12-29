@@ -9,8 +9,8 @@ from app.services.exceptions import (
 from app.services.vision.protocol import Recognition, VisionProvider
 
 
-class ReconocedorVisionProvider(VisionProvider):
-    """Reconocedor propio (repo reconocedor-perfumes, `python api.py`)."""
+class RecognizerVisionProvider(VisionProvider):
+    """Our own recognizer (reconocedor-perfumes repo, `python api.py`)."""
 
     def __init__(self, base_url: str, transport: httpx.AsyncBaseTransport | None = None):
         self._base_url = base_url.rstrip("/")
@@ -24,8 +24,8 @@ class ReconocedorVisionProvider(VisionProvider):
             raise ServiceError(f"Could not reach the recognizer: {e!r}")
 
     async def start(self, image_bytes: bytes) -> dict:
-        """Respuesta completa: perfume, confianza y primera pregunta."""
-        response = await self._post("/reconocer", files={"file": ("photo.jpg", image_bytes)})
+        """Full answer: perfume, confidence and first question."""
+        response = await self._post("/recognize", files={"file": ("photo.jpg", image_bytes)})
         if response.status_code in (413, 422):
             raise ImageUnreadableError("The recognizer could not read the image.")
         if response.status_code != 200:
@@ -33,7 +33,7 @@ class ReconocedorVisionProvider(VisionProvider):
         return response.json()
 
     async def answer(self, session: str, value: str) -> dict:
-        response = await self._post(f"/conversaciones/{session}", json={"respuesta": value})
+        response = await self._post(f"/sessions/{session}", json={"answer": value})
         if response.status_code in (404, 409):
             raise SessionNotFoundError("The session expired or has already finished.")
         if response.status_code != 200:
@@ -41,14 +41,14 @@ class ReconocedorVisionProvider(VisionProvider):
         return response.json()
 
     async def recognize(self, image_bytes: bytes) -> Recognition:
-        """Sin preguntas: da el mejor candidato aunque haya duda, igual que los otros proveedores."""
+        """No questions: returns the best candidate even when unsure, like the other providers."""
         result = await self.start(image_bytes)
-        if result["estado"] == "fallo":
+        if result["status"] == "failed":
             raise ImageUnreadableError("Could not identify the perfume from the image.")
         if result["perfume_id"] is None:
-            # Buscar por nombre podría devolver otra versión del mismo perfume.
-            raise PerfumeNotFoundError(f"'{result['fabricante']} {result['perfume']}' has no known row in the database.")
-        return Recognition(result["fabricante"], result["perfume"], result["perfume_id"])
+            # Searching by name could return another version of the same perfume.
+            raise PerfumeNotFoundError(f"'{result['brand']} {result['name']}' has no known row in the database.")
+        return Recognition(result["brand"], result["name"], result["perfume_id"])
 
     async def identify(self, image_bytes: bytes) -> tuple[str, str]:
         brand, name, _ = await self.recognize(image_bytes)
