@@ -5,7 +5,7 @@ from typing import NamedTuple
 class Recognition(NamedTuple):
     brand: str
     name: str
-    # id de la tabla `perfumes`, si el proveedor lo sabe; si no, se busca por nombre.
+    # Id in the `perfumes` table, if the provider knows it; otherwise the row is searched by name.
     perfume_id: int | None = None
 
 

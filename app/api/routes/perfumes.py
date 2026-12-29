@@ -53,13 +53,13 @@ class Answer(BaseModel):
     answer: str
 
 def _question_provider():
-    """Solo el reconocedor propio sabe hacer preguntas."""
+    """Only our own recognizer can ask questions."""
     if not hasattr(recognition._vision, "start"):
         raise HTTPException(status_code=501, detail="The configured AI provider does not support questions.")
     return recognition._vision
 
-# /recognize es /identify con preguntas: si hay duda, devuelve qué preguntar al usuario
-# en vez de dar por bueno el mejor candidato. El contenido llega tal cual del reconocedor.
+# /recognize is /identify with questions: when unsure, it returns what to ask the user
+# instead of accepting the best candidate. The content comes from the recognizer unchanged.
 @router.post("/recognize")
 async def recognize_perfume(file: UploadFile = File(...)):
     provider = _question_provider()

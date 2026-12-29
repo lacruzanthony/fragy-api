@@ -42,7 +42,7 @@ The project has no linter or type checker.
 | `tests/test_api.py` | API routes and response shapes |
 | `tests/test_recognition.py` | Recognition service |
 | `tests/test_vision.py` | Gemini and OpenRouter vision providers |
-| `tests/test_reconocedor.py` | Own recognizer: provider and `/recognize` routes |
+| `tests/test_recognizer.py` | Own recognizer: provider and `/recognize` routes |
 | `tests/test_importer.py` | Page parsing in `importer.py` |
 
 ### Writing tests
