@@ -10,7 +10,7 @@ from app.services.vision.protocol import Recognition, VisionProvider
 
 
 class RecognizerVisionProvider(VisionProvider):
-    """Our own recognizer (reconocedor-perfumes repo, `python api.py`)."""
+    """Our own recognizer (perfume-recognizer repo, `python api.py`)."""
 
     def __init__(self, base_url: str, transport: httpx.AsyncBaseTransport | None = None):
         self._base_url = base_url.rstrip("/")
